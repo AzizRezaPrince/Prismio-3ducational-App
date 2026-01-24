@@ -54,11 +54,11 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBU5TJs-cXXXXXXXXXXXXXXXXXXXXXXX',
-    appId: '1:123456789012:android:abcdefghijklmnopqrst',
-    messagingSenderId: '123456789012',
-    projectId: 'prismio-default',
-    storageBucket: 'prismio-default.appspot.com',
+    apiKey: 'AIzaSyAa9k6NY5xtqTF5QQvIbu8yhc3AWJxR7L0',
+    appId: '1:880393639486:android:1652b7ab3297617c08636f',
+    messagingSenderId: '880393639486',
+    projectId: 'prismio',
+    storageBucket: 'prismio.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(

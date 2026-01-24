@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "880393639486",
+    "project_id": "prismio",
+    "storage_bucket": "prismio.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880393639486:android:1652b7ab3297617c08636f",
+        "android_client_info": {
+          "package_name": "com.example.prismio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAa9k6NY5xtqTF5QQvIbu8yhc3AWJxR7L0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880393639486:android:32aee5355f1c4e4808636f",
+        "android_client_info": {
+          "package_name": "com.example.test"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAa9k6NY5xtqTF5QQvIbu8yhc3AWJxR7L0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

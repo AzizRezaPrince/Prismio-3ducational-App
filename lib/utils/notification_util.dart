@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:go_router/go_router.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 import '../generated/l10n.dart';
 import '../main.dart'; // For flutterLocalNotificationsPlugin
@@ -236,14 +237,14 @@ class NotificationUtil {
     const NotificationDetails platformChannelSpecifics = NotificationDetails(
         android: androidPlatformChannelSpecifics, iOS: iOSPlatformChannelSpecifics);
 
-    await _notificationsPlugin.schedule(
+    await _notificationsPlugin.zonedSchedule(
       id,
       title,
       body,
-      scheduledDate,
+      tz.TZDateTime.from(scheduledDate, tz.local),
       platformChannelSpecifics,
       payload: payload,
-      androidAllowWhileIdle: true, // For Android, allows notification to fire even if device is idle
+      androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle, // For Android, allows notification to fire even if device is idle
     );
     AppLogger.log('Notification scheduled for $scheduledDate', level: Level.info);
   }

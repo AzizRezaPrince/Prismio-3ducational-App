@@ -38,13 +38,13 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDummy_web_key',
-    appId: '1:123456789:web:dummy_web_id',
-    messagingSenderId: '123456789',
-    projectId: 'dummy-project',
-    authDomain: 'dummy-project.firebaseapp.com',
-    storageBucket: 'dummy-project.appspot.com',
-    measurementId: 'G-DUMMY123',
+    apiKey: "AIzaSyDjHUD9K05uxlILfBaL5vkK4k2HGjtW6xA",
+  authDomain: "prismio.firebaseapp.com",
+  projectId: "prismio",
+  storageBucket: "prismio.firebasestorage.app",
+  messagingSenderId: "880393639486",
+  appId: "1:880393639486:web:4bab548e1ffa193a08636f",
+  measurementId: "G-BBYDEF4HM0",
   );
 
   static const FirebaseOptions android = FirebaseOptions(
