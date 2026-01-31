@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "717310258066",
+    "project_id": "prismio-prince",
+    "storage_bucket": "prismio-prince.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:717310258066:android:2d59338f589809c8676f4b",
+        "android_client_info": {
+          "package_name": "prince.prismio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDwn5aailCuJ5ivhCWjtb85zrnBScY19Ro"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

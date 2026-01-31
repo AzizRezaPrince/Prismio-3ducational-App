@@ -1,0 +1,105 @@
+name: prismio
+description: "Prismio - Interactive 3D Learning for CSE Students"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # UI & Icons
+  cupertino_icons: ^1.0.8
+  flutter_svg: ^2.0.10+1
+  cached_network_image: ^3.3.1
+  shimmer: ^3.0.0
+  lottie: ^3.1.0
+  
+  # State Management - BLoC
+  flutter_bloc: ^8.1.6
+  bloc: ^8.1.4
+  equatable: ^2.0.5
+  
+  # Firebase
+  firebase_core: ^3.4.0
+  firebase_auth: ^5.2.0
+  cloud_firestore: ^5.4.0
+  firebase_storage: ^12.2.0
+  google_sign_in: ^6.2.1
+  
+  # 3D Model Viewer & AR
+  model_viewer_plus: ^1.8.1
+  
+  # Navigation & Routing
+  go_router: ^14.2.3
+  
+  # Dependency Injection
+  get_it: ^7.7.0
+  injectable: ^2.4.4
+  
+  # Local Storage & Offline
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  path_provider: ^2.1.4
+  connectivity_plus: ^6.0.5
+  
+  # Network
+  dio: ^5.6.0
+  
+  # Utils
+  dartz: ^0.10.1
+  uuid: ^4.4.2
+  url_launcher: ^6.3.0
+  share_plus: ^12.0.1
+  intl: ^0.20.1
+  
+  # Forms & Validation
+  flutter_form_builder: ^10.0.1
+  form_builder_validators: ^11.0.0
+  
+  # AI Integration
+  google_generative_ai: ^0.4.6
+  
+  # Video Conferencing / Jitsi Meet
+  jitsi_meet_flutter_sdk: ^11.6.0
+  permission_handler: ^11.3.1
+  timeago: ^3.7.1
+
+  # Image Picker
+  image_picker: ^1.1.2
+  
+  # File Picker & Upload
+  file_picker: ^5.3.0
+  video_player: ^2.4.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.4.12
+  injectable_generator: ^2.6.2
+  hive_generator: ^2.0.1
+  bloc_test: ^9.1.7
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+  
+  # assets:
+  #   - assets/images/
+  #   - assets/icons/
+  #   - assets/models/
+  #   - assets/animations/
+  
+  # fonts:
+  #   - family: Poppins
+  #     fonts:
+  #       - asset: assets/fonts/Poppins-Regular.ttf
+  #       - asset: assets/fonts/Poppins-Medium.ttf
+  #         weight: 500
+  #       - asset: assets/fonts/Poppins-SemiBold.ttf
+  #         weight: 600
+  #       - asset: assets/fonts/Poppins-Bold.ttf
+  #         weight: 700

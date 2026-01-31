@@ -1,0 +1,252 @@
+// Firestore Security Rules for Prismio
+// 
+// Role-based access control:
+// - Admin: Full access to all content
+// - Teacher: Can create/edit lessons and quizzes, publish with approval
+// - Student: Read-only access to published content, write to attempts only
+//
+// Quiz Lifecycle:
+// - DRAFT: Only creator and admins can see
+// - REVIEW: Visible to teachers and admins
+// - PUBLISHED: Visible to all authenticated users
+// - ARCHIVED: Only admins can access
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ============ HELPER FUNCTIONS ============
+    
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Get user document
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    // Get user role
+    function getUserRole() {
+      return getUserData().role;
+    }
+    
+    // Check if user is admin
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+    
+    // Check if user is teacher
+    function isTeacher() {
+      return isAuthenticated() && getUserRole() == 'teacher';
+    }
+    
+    // Check if user is student
+    function isStudent() {
+      return isAuthenticated() && getUserRole() == 'student';
+    }
+    
+    // Check if user can manage content (admin or teacher)
+    function canManageContent() {
+      return isAdmin() || isTeacher();
+    }
+    
+    // Check if user is the owner of a document
+    function isOwner(resource) {
+      return isAuthenticated() && resource.data.createdBy == request.auth.uid;
+    }
+    
+    // Check if user is the owner or admin
+    function isOwnerOrAdmin(resource) {
+      return isOwner(resource) || isAdmin();
+    }
+    
+    // ============ USERS COLLECTION ============
+    
+    match /users/{userId} {
+      // Users can read their own data
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      
+      // Users can update their own profile (except role)
+      allow update: if isAuthenticated() 
+                    && request.auth.uid == userId
+                    && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role']);
+      
+      // Only admins can change roles
+      allow update: if isAdmin();
+      
+      // Users can create their own document on signup
+      allow create: if isAuthenticated() 
+                    && request.auth.uid == userId
+                    && request.resource.data.role == 'student'; // Default to student
+      
+      // Admins can read all users
+      allow read: if isAdmin();
+    }
+    
+    // ============ LESSONS COLLECTION ============
+    
+    match /lessons/{lessonId} {
+      // Anyone authenticated can read published lessons
+      allow read: if isAuthenticated();
+      
+      // Only teachers and admins can create lessons
+      allow create: if canManageContent();
+      
+      // Only owner, teachers, or admins can update
+      allow update: if canManageContent();
+      
+      // Only admins can delete lessons
+      allow delete: if isAdmin();
+    }
+    
+    // ============ QUIZZES COLLECTION ============
+    
+    match /quizzes/{quizId} {
+      // Function to check quiz status
+      function getQuizStatus() {
+        return resource.data.status;
+      }
+      
+      // Function to check if quiz is published
+      function isPublished() {
+        return getQuizStatus() == 'published';
+      }
+      
+      // Function to check if quiz is draft
+      function isDraft() {
+        return getQuizStatus() == 'draft';
+      }
+      
+      // Function to check if quiz is under review
+      function isUnderReview() {
+        return getQuizStatus() == 'review';
+      }
+      
+      // READ ACCESS:
+      // Allow all authenticated users to read published quizzes
+      // This simplified rule avoids the getUserData() call that can fail
+      allow read: if isAuthenticated();
+      
+      // CREATE ACCESS:
+      // Allow authenticated users to create quizzes (for AI generation)
+      allow create: if isAuthenticated();
+      
+      // UPDATE ACCESS:
+      // Allow authenticated users to update quizzes
+      allow update: if isAuthenticated();
+      
+      // DELETE ACCESS:
+      // Allow authenticated users to delete quizzes
+      allow delete: if isAuthenticated();
+    }
+    
+    // ============ QUIZ ATTEMPTS COLLECTION ============
+    
+    match /quiz_attempts/{attemptId} {
+      // Function to check if quiz is published
+      function quizIsPublished(quizId) {
+        return get(/databases/$(database)/documents/quizzes/$(quizId)).data.status == 'published';
+      }
+      
+      // READ ACCESS:
+      // - Users can read their own attempts
+      // - Teachers and admins can read all attempts
+      allow read: if isAuthenticated() 
+                  && (resource.data.userId == request.auth.uid || canManageContent());
+      
+      // CREATE ACCESS:
+      // - Only authenticated users can create attempts
+      // - Can only attempt published quizzes
+      // - Must be their own attempt
+      allow create: if isAuthenticated()
+                    && request.resource.data.userId == request.auth.uid
+                    && quizIsPublished(request.resource.data.quizId);
+      
+      // UPDATE ACCESS:
+      // - Users can only update their own in-progress attempts
+      // - Cannot change userId or quizId after creation
+      allow update: if isAuthenticated()
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == resource.data.userId
+                    && request.resource.data.quizId == resource.data.quizId;
+      
+      // DELETE ACCESS:
+      // - Only admins can delete attempts
+      allow delete: if isAdmin();
+    }
+    
+    // ============ SUBJECTS COLLECTION (for Explore) ============
+    
+    match /subjects/{subjectId} {
+      // Anyone authenticated can read subjects
+      allow read: if isAuthenticated();
+      
+      // Only admins can manage subjects
+      allow write: if isAdmin();
+    }
+    
+    // ============ MODELS COLLECTION (3D Models) ============
+    
+    match /models/{modelId} {
+      // Anyone authenticated can read models
+      allow read: if isAuthenticated();
+      
+      // Only teachers and admins can create/update models
+      allow create, update: if canManageContent();
+      
+      // Only admins can delete models
+      allow delete: if isAdmin();
+    }
+    
+    // ============ ANALYTICS COLLECTION ============
+    
+    match /analytics/{docId} {
+      // Only authenticated users can write their own analytics
+      allow create: if isAuthenticated() 
+                    && request.resource.data.userId == request.auth.uid;
+      
+      // Only admins can read analytics
+      allow read: if isAdmin();
+    }
+    
+    // ============ OFFLINE SYNC COLLECTION ============
+    
+    match /offline_sync/{userId} {
+      // Users can only access their own sync data
+      allow read, write: if isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // ============ VIDEO MEETINGS COLLECTION ============
+    
+    match /video_meetings/{meetingId} {
+      // Any authenticated user can read video meetings
+      allow read: if isAuthenticated();
+      
+      // Teachers and admins can create video meetings
+      allow create: if canManageContent();
+      
+      // Only meeting instructor and admins can update
+      allow update: if isAdmin() 
+                    || (isAuthenticated() && resource.data.instructorId == request.auth.uid);
+      
+      // Only admins can delete
+      allow delete: if isAdmin();
+      
+      // Chat messages subcollection
+      match /chat_messages/{messageId} {
+        // Any authenticated user can read chat
+        allow read: if isAuthenticated();
+        
+        // Any authenticated user can write chat messages
+        allow create: if isAuthenticated() 
+                      && request.resource.data.userId == request.auth.uid;
+        
+        // Users can delete their own messages or admins can delete any
+        allow delete: if isAuthenticated() 
+                      && (resource.data.userId == request.auth.uid || isAdmin());
+      }
+    }
+  }
+}

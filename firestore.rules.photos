@@ -1,0 +1,65 @@
+// Firebase Cloud Firestore Security Rules for Profile Photos
+// ============================================================
+// 
+// This ruleset ensures secure access to user profile photos with proper
+// authorization checks at the database level.
+//
+// Collection Structure:
+// users/{userId}/profilePhotos/{photoId}
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow read/write to user documents only by that user
+    match /users/{userId} {
+      // Profile photos subcollection
+      match /profilePhotos/{photoId} {
+        // Allow user to read their own photos
+        allow read: if request.auth.uid == userId;
+        
+        // Allow user to create new photos
+        allow create: if request.auth.uid == userId &&
+                        request.resource.data.userId == userId &&
+                        request.resource.data.storagePath != null &&
+                        request.resource.data.publicUrl != null &&
+                        request.resource.data.createdAt != null &&
+                        request.resource.data.updatedAt != null &&
+                        request.resource.data.isPrimary == false &&
+                        isValidPhotoSize(request.resource.data);
+        
+        // Allow user to update their own photo metadata
+        allow update: if request.auth.uid == userId &&
+                        isValidPhotoUpdate(request.resource.data, resource.data);
+        
+        // Allow user to delete their own photos
+        allow delete: if request.auth.uid == userId;
+      }
+    }
+
+    // Shared helper functions
+    function isValidPhotoSize(data) {
+      return data.fileSizeBytes != null &&
+             data.fileSizeBytes > 0 &&
+             data.fileSizeBytes <= 5242880; // 5 MB max
+    }
+
+    function isValidPhotoUpdate(newData, oldData) {
+      // Only allow updating title, description, isPrimary, and updatedAt
+      let allowedFields = ['title', 'description', 'isPrimary', 'updatedAt'];
+      let changedFields = newData.keys().removeAll(oldData.keys()).concat(
+        oldData.keys().removeAll(newData.keys()).filter(k => k in allowedFields)
+      );
+      
+      return changedFields.all(k => k in allowedFields) &&
+             newData.userId == oldData.userId &&
+             newData.storagePath == oldData.storagePath &&
+             newData.publicUrl == oldData.publicUrl &&
+             newData.createdAt == oldData.createdAt;
+    }
+
+    // Catch-all for unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

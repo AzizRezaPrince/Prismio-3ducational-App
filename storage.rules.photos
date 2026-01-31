@@ -1,0 +1,49 @@
+// Firebase Storage Security Rules for Profile Photos
+// ==================================================
+// 
+// This ruleset ensures secure access to profile photo files with proper
+// authorization and validation.
+//
+// Storage Path Structure:
+// users/{userId}/photos/{photoId}
+
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Profile photos storage rules
+    match /users/{userId}/photos/{photoId} {
+      // Allow read access only to the photo owner
+      allow read: if request.auth.uid == userId;
+      
+      // Allow write (upload) only to the photo owner
+      // with proper file size and type validation
+      allow write: if request.auth.uid == userId &&
+                      request.resource.size <= 5242880 && // 5 MB max
+                      request.resource.contentType.matches('image/.*') &&
+                      isValidImageMimeType(request.resource.contentType) &&
+                      request.resource.metadata.userId == userId &&
+                      request.resource.metadata.photoId == photoId;
+      
+      // Allow delete only to the photo owner
+      allow delete: if request.auth.uid == userId;
+    }
+
+    // Temporary files during upload
+    match /temp/{allPaths=**} {
+      allow read, write: if request.auth != null &&
+                           request.resource.size <= 5242880 &&
+                           request.resource.contentType.matches('image/.*');
+    }
+
+    // Catch-all for unmatched paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Helper function to validate image MIME types
+    function isValidImageMimeType(mimeType) {
+      let validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+      return mimeType in validTypes;
+    }
+  }
+}
